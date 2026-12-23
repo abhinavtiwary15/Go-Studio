@@ -14,7 +14,7 @@
     "test:unit": "pnpm --filter @repo/domain --filter @repo/agent --filter @repo/ui test",
     "test:integration": "pnpm --filter @repo/db --filter @repo/worker --filter @repo/web test && vitest run --config tests/integration/vitest.config.ts",
     "test:e2e": "playwright test",
-    "db:migrate": "pnpm --filter @repo/db db:migrate",
+    "db:migrate": "pnpm --filter @repo/worker exec tsx ../../packages/db/src/migrate-cli.ts",
     "build": "pnpm -r --if-present build",
     "clean": "pnpm -r --if-present clean"
   },
