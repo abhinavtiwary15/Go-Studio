@@ -1,0 +1,93 @@
+databases:
+  - name: go-studio-db
+    databaseName: go_studio
+    user: go_studio
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: go-studio-web
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    preDeployCommand: pnpm db:migrate
+    startCommand: pnpm --filter @repo/web start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: go-studio-db
+          property: connectionString
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: AGENT_GATEWAY
+        value: fal
+      - key: DEMO_MODE
+        value: "false"
+      - key: FAL_KEY
+        sync: false
+      - key: EMBED_WORKER
+        value: "false"
+      - key: AGENT_KILL_SWITCH
+        value: "false"
+      - key: GUEST_TRIAL_ENABLED
+        value: "true"
+      - key: GUEST_DAILY_CAP
+        value: "100"
+      - key: GUEST_IP_RATE_LIMIT_PER_HOUR
+        value: "5"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DEFAULT_USER_BUDGET_NANO_USD
+        value: "5000000000"
+      - key: RUN_RESERVATION_NANO_USD
+        value: "500000000"
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        sync: false
+
+  - type: worker
+    name: go-studio-worker
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm --filter @repo/worker exec tsx src/cli.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: go-studio-db
+          property: connectionString
+      - key: AGENT_GATEWAY
+        value: fal
+      - key: DEMO_MODE
+        value: "false"
+      - key: FAL_KEY
+        sync: false
+      - key: AGENT_KILL_SWITCH
+        value: "false"
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false

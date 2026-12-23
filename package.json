@@ -1,0 +1,30 @@
+{
+  "name": "go-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r --if-present test && vitest run --config tests/integration/vitest.config.ts",
+    "test:unit": "pnpm --filter @repo/domain --filter @repo/agent --filter @repo/ui test",
+    "test:integration": "pnpm --filter @repo/db --filter @repo/worker --filter @repo/web test && vitest run --config tests/integration/vitest.config.ts",
+    "test:e2e": "playwright test",
+    "db:migrate": "pnpm --filter @repo/db db:migrate",
+    "build": "pnpm -r --if-present build",
+    "clean": "pnpm -r --if-present clean"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.21.0",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.21.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.0",
+    "vitest": "^3.0.8"
+  }
+}
