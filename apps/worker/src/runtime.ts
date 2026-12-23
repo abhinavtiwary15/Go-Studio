@@ -484,6 +484,24 @@ export function createWorkerRuntime(
     const now = new Date();
     const terminal = isTerminalRunState(snapshot.state);
 
+    if (terminal) {
+      const [conv] = await db
+        .select({ falConversationId: conversations.falConversationId })
+        .from(conversations)
+        .where(eq(conversations.id, run.conversationId))
+        .limit(1);
+
+      await persistTerminalArtifactsAndMessage(run, snapshot);
+      await settleRunCost(
+        run.id,
+        run.conversationId,
+        run.userId,
+        Number(run.reservedNanoUsd),
+        conv?.falConversationId ?? null,
+      );
+      await settleGuestTrial(run.userId, snapshot.state, snapshot);
+    }
+
     await db
       .update(runs)
       .set({
@@ -520,24 +538,6 @@ export function createWorkerRuntime(
             target: [inputRequests.runId, inputRequests.falInputRequestId],
           });
       }
-    }
-
-    if (terminal) {
-      const [conv] = await db
-        .select({ falConversationId: conversations.falConversationId })
-        .from(conversations)
-        .where(eq(conversations.id, run.conversationId))
-        .limit(1);
-
-      await persistTerminalArtifactsAndMessage(run, snapshot);
-      await settleRunCost(
-        run.id,
-        run.conversationId,
-        run.userId,
-        Number(run.reservedNanoUsd),
-        conv?.falConversationId ?? null,
-      );
-      await settleGuestTrial(run.userId, snapshot.state, snapshot);
     }
 
     await publishEvent(runId, {
