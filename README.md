@@ -2,7 +2,7 @@
 
 A chat app where you describe what you want and an agent makes or edits images and videos. Built for the GoStudio Product Engineering assignment with TypeScript and the fal Agent SDK.
 
-**Live link:** [add your Render URL]
+**Live link:** https://go-studio.onrender.com
 
 ## Version 1
 
